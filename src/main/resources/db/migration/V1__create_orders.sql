@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS orders (
+    id          BIGSERIAL PRIMARY KEY,
+    order_ref   VARCHAR(50)  NOT NULL UNIQUE,
+    status      VARCHAR(30)  NOT NULL DEFAULT 'PENDING',
+    created_at  TIMESTAMP    NOT NULL DEFAULT NOW(),
+    updated_at  TIMESTAMP    NOT NULL DEFAULT NOW()
+);

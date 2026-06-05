@@ -1,0 +1,101 @@
+MAC SETUP GUIDE — DBOS Workflow POC
+=====================================
+
+PREREQUISITES (run once in Terminal)
+--------------------------------------
+
+1. Install Homebrew
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+   Follow printed instructions to add brew to PATH.
+   brew --version
+
+2. Install Java 23
+   brew install --cask temurin@23
+   java -version   (should show 23)
+
+   If wrong version shown, set JAVA_HOME:
+   export JAVA_HOME=$(/usr/libexec/java_home -v 23)
+   export PATH=$JAVA_HOME/bin:$PATH
+   echo 'export JAVA_HOME=$(/usr/libexec/java_home -v 23)' >> ~/.zshrc
+   echo 'export PATH=$JAVA_HOME/bin:$PATH' >> ~/.zshrc
+
+3. Install Maven
+   brew install maven
+   mvn -version
+
+4. Install Docker Desktop
+   brew install --cask docker
+   Open Docker Desktop from Applications, accept licence, wait for whale icon.
+   docker --version
+   docker ps
+
+5. Install jq (JSON formatter used in scripts)
+   brew install jq
+   jq --version
+
+
+START POSTGRES
+--------------
+
+Run once. Postgres persists across restarts.
+
+  docker run -d \
+    --name dbos-postgres \
+    -e POSTGRES_USER=postgres \
+    -e POSTGRES_PASSWORD=dbos \
+    -e POSTGRES_DB=dbos_poc \
+    -p 5432:5432 \
+    postgres:17
+
+Verify:
+  docker ps
+  docker exec -it dbos-postgres psql -U postgres -c "\l"
+
+
+SET CONDUCTOR KEY
+-----------------
+
+Edit run.sh in the project root.
+Replace REPLACE_WITH_YOUR_KEY with your actual key from https://console.dbos.dev
+Make run.sh executable if needed:
+  chmod +x run.sh
+
+
+BUILD THE PROJECT
+-----------------
+
+Open Terminal in the project root folder:
+
+  mvn clean package -DskipTests
+
+Expected: BUILD SUCCESS
+
+
+START 4 NODES (4 separate Terminal tabs/windows)
+--------------------------------------------------
+
+Tab 1:   ./run.sh 7070
+Tab 2:   ./run.sh 7071
+Tab 3:   ./run.sh 7072
+Tab 4:   ./run.sh 7073
+
+Tip: Cmd+T opens a new tab in macOS Terminal.
+
+
+RUN THE DEMO SCRIPTS (in order)
+---------------------------------
+
+Make scripts executable first (one time):
+  chmod +x run-commands-mac/*.sh
+
+Then run in order:
+
+  ./run-commands-mac/01_health_check.sh
+  ./run-commands-mac/02_trigger_single_workflows.sh
+  ./run-commands-mac/03_check_status.sh
+  ./run-commands-mac/04_approve_workflows.sh       <- when status shows AWAITING_APPROVAL
+  ./run-commands-mac/05_load_test.sh
+  ./run-commands-mac/06_bulk_approve.sh            <- when loans/mortgages are waiting
+  ./run-commands-mac/07_bulk_status.sh
+  ./run-commands-mac/08_crash_recovery_demo.sh
+  ./run-commands-mac/09_postgres_inspect.sh

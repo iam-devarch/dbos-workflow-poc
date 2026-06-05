@@ -1,0 +1,100 @@
+WINDOWS SETUP GUIDE — DBOS Workflow POC
+=======================================
+
+PREREQUISITES (run once in any terminal)
+-----------------------------------------
+
+1. Install Java 23
+   winget install Microsoft.OpenJDK.23
+   -- restart terminal --
+   java -version   (should show 23)
+
+2. Install Maven
+   winget install Apache.Maven
+   -- restart terminal --
+   mvn -version
+
+3. Install Docker Desktop
+   winget install Docker.DockerDesktop
+   -- open Docker Desktop from Start Menu, accept license, wait for whale icon --
+   docker --version
+   docker ps
+
+4. Install jq (JSON formatter used in scripts)
+   winget install jqlang.jq
+   -- restart terminal --
+   jq --version
+
+5. curl is built into Windows 10/11 — verify:
+   curl --version
+
+
+START POSTGRES
+--------------
+
+Run once. Postgres persists across restarts.
+
+  docker run -d --name dbos-postgres -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=dbos -e POSTGRES_DB=dbos_poc -p 5432:5432 postgres:17
+
+Server name : host.docker.internal
+
+Verify:
+  docker ps
+  docker exec -it dbos-postgres psql -U postgres -c "\l"
+
+
+SET CONDUCTOR KEY
+-----------------
+
+Edit run.bat in the project root.
+Replace REPLACE_WITH_YOUR_KEY with your actual key from https://console.dbos.dev
+
+
+BUILD THE PROJECT
+-----------------
+
+Open Command Prompt in the project root folder:
+
+  mvn clean package -DskipTests
+
+Expected: BUILD SUCCESS
+
+
+START 4 NODES (4 separate Command Prompt windows)
+---------------------------------------------------
+
+Window 1:   run.bat 7070
+Window 2:   run.bat 7071
+Window 3:   run.bat 7072
+Window 4:   run.bat 7073
+
+
+RUN THE DEMO SCRIPTS (in order)
+--------------------------------
+
+Double-click or run from Command Prompt:
+
+  01_health_check.bat
+  02_trigger_single_workflows.bat
+  03_check_status.bat
+  04_approve_workflows.bat       <- run when status shows AWAITING_APPROVAL
+  05_load_test.bat
+  06_bulk_approve.bat            <- run when loans/mortgages are waiting
+  07_bulk_status.bat
+  08_crash_recovery_demo.bat
+  09_postgres_inspect.bat
+
+
+NOTES FOR WINDOWS
+-----------------
+
+- Scripts 06 and 07 use inline PowerShell for JSON loop processing.
+  PowerShell is built into Windows 10/11 — no extra install needed.
+
+- If curl in .bat files shows SSL errors, add --insecure flag or update curl:
+  winget install curl.curl
+
+- Docker Desktop must be running before starting Postgres or the app.
+
+- If ports 7070-7073 are blocked by firewall, allow them:
+  netsh advfirewall firewall add rule name="DBOS POC" dir=in action=allow protocol=TCP localport=7070-7073

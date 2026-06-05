@@ -1,0 +1,34 @@
+# ============================================================
+# DBOS Workflow POC — .gitignore
+# ============================================================
+
+# Maven
+target/
+*.jar
+*.war
+*.ear
+.mvn/
+
+# Environment — NEVER commit real keys
+.env
+
+# IDE
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Docker volumes (if mounted locally)
+postgres_data/
+pgadmin_data/

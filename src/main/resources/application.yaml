@@ -1,0 +1,29 @@
+server:
+  port: 7070
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/dbos_poc
+    username: ${PGUSER}
+    password: ${PGPASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+dbos:
+  application:
+    name: dbos-workflow-poc
+  datasource:
+    url: jdbc:postgresql://localhost:5432/dbos_poc
+    username: ${PGUSER}
+    password: ${PGPASSWORD}
+  conductor:
+    key: ${DBOS_CONDUCTOR_KEY:}
+
+logging:
+  level:
+    com.zaxxer.hikari: WARN
+    dev.dbos.transact.migrations: WARN
+    com.poc.dbos: INFO
